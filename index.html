@@ -36,8 +36,12 @@ h2{font:700 24px/1.2 "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 14px;lette
 .hol{display:block;border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 16px;font-size:15px;max-width:80ch}
 .hol b{color:var(--acc)}
 .main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.mapbox{position:relative;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.mapbox{position:relative;overflow:hidden;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 #map{position:absolute;inset:0}
+.zoomctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoomctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 20px/1 "Noto Sans",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.zoomctl button:hover{background:color-mix(in srgb,var(--ink) 9%,var(--panel))}
+.zoomctl button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
 .legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .legend i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
@@ -94,7 +98,7 @@ tbody tr.sel td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 <p class="hol" id="hol"></p>
 <div class="main">
 <div>
-<div class="mapbox"><div id="map" role="img" aria-label="Map of China coloured by region"></div></div>
+<div class="mapbox"><div id="map" role="img" aria-label="Map of China coloured by region"></div><div class="zoomctl noprint" hidden><button id="zin" aria-label="Zoom in" title="Zoom in">+</button><button id="zout" aria-label="Zoom out" title="Zoom out">−</button><button id="zre" aria-label="Reset map" title="Reset map">⟲</button></div></div>
 <div class="legend" id="legend"></div>
 </div>
 <aside class="card" id="card" aria-live="polite"></aside>
@@ -127,6 +131,7 @@ const scale=()=>st.v==='w'?VERD:WEAR;
 const key=(r,p)=>st.v==='w'?R[r][p].v:R[r][p].w;
 const el=document.getElementById('map');
 const chart=window.echarts?echarts.init(el):null;
+const ZMIN=1,ZMAX=10;let view=null;const zoomed=()=>view&&view.zoom>1.6;
 function render(){
  const S=scale(),keys=Object.keys(S),W=el.clientWidth,narrow=W<520;
  document.getElementById('pa').setAttribute('aria-pressed',st.p==='a');document.getElementById('pb').setAttribute('aria-pressed',st.p==='b');
@@ -139,7 +144,7 @@ function render(){
  <div class="temps"><div><small>Day</small><strong>${d.hi} °C</strong></div><div><small>Night</small><strong>${d.lo} °C</strong></div></div>
  <p><b>Wear:</b> ${WEAR[d.w].l}</p><p>${d.t}</p>
  <div class="other"><b>${oL}:</b> ${VERD[o.v].l}, ${o.hi} °C by day. ${o.t}</div>
- <div class="hint">Tap another region on the map or in the table.</div>`;
+ <div class="hint">Tap another region on the map or in the table. Drag the map to move it; zoom with the buttons, scroll wheel or pinch.</div>`;
  document.getElementById('tb').innerHTML=ORDER.map(k=>{const c=p=>{const x=R[k][p];return `<span class="v"><i style="background:var(${VERD[x.v].c})"></i>${VERD[x.v].l}</span> <span class="t">${x.hi} °C</span>`};
   return `<tr data-r="${k}" class="${k===st.sel?'sel':''}"><td>${R[k].n}</td><td data-l="Late Apr – early May">${c('a')}</td><td data-l="Late May – early June">${c('b')}</td></tr>`}).join('');
  if(!chart)return;
@@ -148,17 +153,26 @@ function render(){
  chart.setOption({
   tooltip:{trigger:'item',formatter:x=>{if(x.seriesType==='scatter')return x.name;const k=prov[x.name];if(!k)return'';const d=R[k][st.p];return `<b>${R[k].n}</b><br>${VERD[d.v].l} · ${d.hi} °C<br>${WEAR[d.w].l}`}},
   visualMap:{show:false,type:'piecewise',seriesIndex:0,pieces:keys.map((k,i)=>({value:i,color:col(S[k].c)})),outOfRange:{color:col('--none')}},
-  geo:{map:'china',roam:false,top:narrow?8:20,bottom:narrow?8:20,left:'center',
+  geo:{map:'china',roam:true,scaleLimit:{min:ZMIN,max:ZMAX},...(view?{zoom:view.zoom,center:view.center}:{}),top:narrow?8:20,bottom:narrow?8:20,left:'center',
    label:{show:false},emphasis:{label:{show:false},itemStyle:{areaColor:acc}},
    itemStyle:{areaColor:col('--none'),borderColor:bg,borderWidth:1},
    regions:Object.keys(prov).filter(p=>prov[p]===st.sel).map(p=>({name:p,itemStyle:{borderColor:ink,borderWidth:2}}))},
   series:[{type:'map',geoIndex:0,data},
    {type:'scatter',coordinateSystem:'geo',symbolSize:narrow?5:7,itemStyle:{color:ink},silent:false,
-    label:{show:true,position:'right',fontSize:12,color:ink,textBorderColor:bg,textBorderWidth:3,formatter:x=>(!narrow||x.data.k)?x.name:''},
+    label:{show:true,position:'right',fontSize:12,color:ink,textBorderColor:bg,textBorderWidth:3,formatter:x=>(!narrow||x.data.k||zoomed())?x.name:''},
     data:CITIES.map(c=>({name:c[0],value:[c[1],c[2]],k:c[3]}))}]},true);
 }
 function pick(k){if(!R[k])return;st.sel=k;save();render();if(innerWidth<900)document.getElementById('card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
 if(chart)chart.on('click',x=>{if(x.seriesType==='map')pick(prov[x.name])});
+if(chart){
+ const ctl=document.querySelector('.zoomctl');ctl.hidden=false;
+ const readView=()=>{const g=chart.getOption().geo[0];const was=zoomed();view={zoom:g.zoom||1,center:g.center};if(was!==zoomed())render()};
+ chart.on('georoam',readView);
+ const zoomBy=f=>{const z=Math.min(ZMAX,Math.max(ZMIN,((view&&view.zoom)||1)*f));chart.setOption({geo:{zoom:z}});readView()};
+ document.getElementById('zin').addEventListener('click',()=>zoomBy(1.6));
+ document.getElementById('zout').addEventListener('click',()=>zoomBy(1/1.6));
+ document.getElementById('zre').addEventListener('click',()=>{view=null;render()});
+}
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{st.p=b.dataset.p;save();render()}));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{st.v=b.dataset.v;save();render()}));
 document.getElementById('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)pick(tr.dataset.r)});
