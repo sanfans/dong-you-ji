@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东游记 · Holidays 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Holiday calendar page: same paper/ink/vermilion style as the weather map */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120f);--ink:light-dark(#1b1714,#f1ece6);--mute:light-dark(#6b625b,#a89f97);--line:light-dark(#e4dfda,#38322d);--panel:light-dark(#f7f4f1,#1f1b17);--acc:light-dark(#d7261e,#ff6a5a);
+--best:light-dark(#e09a00,#f0b429);--good:light-dark(#f4d67c,#a38735);--mixed:light-dark(#cdc6db,#5d5672);--rainy:light-dark(#3f6fb5,#6b9ae0);
+--hot:light-dark(#d9432f,#e2614d);--day:light-dark(#f2a65a,#c9843f);--fleece:light-dark(#a9cbe8,#4d7ca6);--cold:light-dark(#2e5c9a,#9cc0ee);--none:light-dark(#ebe7e3,#2a2622)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Noto Sans SC","Noto Sans",sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:700 24px/1.2 "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 14px;letter-spacing:-.01em}
+.brand{font:700 20px "Noto Sans SC",sans-serif;color:var(--acc);margin:0 0 14px}
+.brand span{font:400 15px "Noto Sans",sans-serif;color:var(--mute);margin-left:8px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.foot{font-size:13px;color:var(--mute);margin-top:14px}
+.t{color:var(--mute);font-variant-numeric:tabular-nums}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:root{--zh:light-dark(#1f5fbf,#7fa9ff)}
+.calleg{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:0 0 18px}
+.calleg span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.calleg .d{width:24px;height:24px;aspect-ratio:auto;font-size:11px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:22px 26px}
+.mon h4{font:700 16px "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 6px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mg .h{font-size:12px;color:var(--mute);text-align:center}
+.d{aspect-ratio:1;display:grid;place-items:center;font-size:13px;border-radius:6px;position:relative;font-variant-numeric:tabular-nums}
+.we{color:var(--mute)}
+.cn-rush{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.cn-off{background:var(--acc);color:#fff;font-weight:700}
+.cn-work{background:repeating-linear-gradient(45deg,transparent 0 3px,color-mix(in srgb,var(--ink) 30%,transparent) 3px 5px);color:var(--ink);font-weight:700}
+.leave{background:color-mix(in srgb,var(--zh) 22%,transparent);color:var(--ink)}
+.zh-free{box-shadow:inset 0 0 0 2px var(--zh);font-weight:700}
+.zh-lost{outline:2px dashed var(--zh);outline-offset:-2px}
+.win::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--best)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:30px}
+.lists h3{font:700 18px "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 8px}
+.lists ul{list-style:none;margin:0;padding:0}
+.lists li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lists li .dt{flex:none;width:8.5em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tag{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;align-self:center;margin-left:auto}
+.tag.lost{background:color-mix(in srgb,var(--zh) 14%,transparent);color:var(--zh)}
+.tag.ok{background:var(--panel);color:var(--mute)}
+.tips{margin:0;padding-left:1.2em}
+.tips li{border:0;display:list-item;padding:4px 0}
+@media print{.noprint{display:none}.band{padding:8px}.d,.tag,.cn-off,.leave{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<p class="brand">东游记 <span>Dōng yóu jì · Journey to the East</span></p>
+<nav class="nav" aria-label="Pages"><a href="./">Weather map</a><a href="holidays.html" aria-current="page">Holidays 2027</a></nav>
+<h1>2027: China's holidays next to Zurich's</h1>
+<p class="lede">Red blocks are when all of China travels. Five of Zurich's ten holidays fall on a weekend, so you lose them. The best trip window is Ascension to Whit Monday (6–17 May): 12 days off for 6 days of leave, right after Golden Week.</p>
+<div class="calleg">
+<span><i class="d cn-off">1</i>China: day off (crowds)</span>
+<span><i class="d cn-work">1</i>China: weekend working day</span>
+<span><i class="d cn-rush">1</i>Spring Festival travel rush (about)</span>
+<span><i class="d zh-free">1</i>Zurich holiday on a weekday</span>
+<span><i class="d zh-lost we">1</i>Zurich holiday on a weekend (lost)</span>
+<span><i class="d leave">1</i>Leave to take for 6–17 May</span>
+<span><i class="d win">1</i>Your candidate travel windows</span>
+</div>
+<div class="months" id="months"></div>
+<div class="lists">
+<div><h3>China 2027</h3><ul id="lcn"></ul></div>
+<div><h3>Zurich 2027</h3><ul id="lzh"></ul></div>
+<div><h3>Smart windows</h3><ul class="tips">
+<li><b>6–17 May (best):</b> Ascension (Thu 6) + Whit Monday (Mon 17). Take 7 May and 10–14 May off: 6 days of leave for 12 days away. Golden Week has just ended, and Yunnan, Sichuan and the north are good then.</li>
+<li><b>Late May – early June:</b> no Zurich holidays, so 9 days away cost 5 days of leave. Quiet in China apart from Wed 9 June. Best for Xinjiang, western Sichuan and Tibet.</li>
+<li><b>Easter, 26 Mar – 4 Apr:</b> 4 days of leave (30 Mar – 2 Apr) for 10 days. Calm in China until Qingming (3–5 Apr). Not covered on the weather map; Yunnan is dry and good in March.</li>
+<li><b>Avoid:</b> about 22 Jan – 2 Mar (Spring Festival rush), 1–5 May and 1–7 Oct.</li>
+</ul></div>
+</div>
+<p class="foot">Zurich: canton public holidays (Sechseläuten and Knabenschiessen afternoons not included). China: official 2027 State Council schedule; the travel rush (春运) dates are approximate.</p>
+</div>
+<script>
+{
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const k2=(m,d)=>`${m}-${d}`;const tags={};
+const add=(m,d1,d2,c,n)=>{for(let d=d1;d<=d2;d++){const k=k2(m,d);(tags[k]=tags[k]||{c:[],n:[]}).c.push(c);if(n)tags[k].n.push(n)}};
+const CN=[[1,1,3,'New Year'],[2,5,13,'Spring Festival 春节'],[4,3,5,'Qingming 清明'],[5,1,5,'Labour Day Golden Week'],[6,9,9,'Dragon Boat 端午'],[9,15,15,'Mid-Autumn 中秋'],[10,1,7,'National Day Golden Week 国庆']];
+const CNW=[[1,31],[2,14],[5,8],[9,26],[10,9]];
+const ZH=[[1,1,'New Year'],[1,2,'Berchtoldstag'],[3,26,'Good Friday'],[3,29,'Easter Monday'],[5,1,'Labour Day'],[5,6,'Ascension'],[5,17,'Whit Monday'],[8,1,'National Day'],[12,25,'Christmas'],[12,26,'St Stephen\'s Day']];
+const dow=(m,d)=>new Date(2027,m-1,d).getDay();const isWE=(m,d)=>{const w=dow(m,d);return w===0||w===6};
+add(1,22,31,'cn-rush');add(2,1,28,'cn-rush');add(3,1,2,'cn-rush');
+add(4,20,30,'win');add(5,1,10,'win');add(5,20,31,'win');add(6,1,12,'win');
+CN.forEach(([m,a,b,n])=>add(m,a,b,'cn-off','China: '+n));
+CNW.forEach(([m,d])=>add(m,d,d,'cn-work','China: working day'));
+ZH.forEach(([m,d,n])=>add(m,d,d,isWE(m,d)?'zh-lost':'zh-free','Zurich: '+n+(isWE(m,d)?' (weekend, lost)':'')));
+[[5,7],[5,10],[5,11],[5,12],[5,13],[5,14]].forEach(([m,d])=>add(m,d,d,'leave','Take leave'));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+document.getElementById('months').innerHTML=MN.map((name,i)=>{const m=i+1,n=new Date(2027,m,0).getDate(),lead=(dow(m,1)+6)%7;let h=['M','T','W','T','F','S','S'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(lead);
+ for(let d=1;d<=n;d++){const t=tags[k2(m,d)]||{c:[],n:[]};let c=t.c.slice();if(c.includes('cn-off')||c.includes('cn-work'))c=c.filter(x=>x!=='cn-rush');
+  if(c.includes('cn-off'))c=c.filter(x=>x!=='leave');
+  h+=`<div class="d${isWE(m,d)?' we':''} ${c.join(' ')}" title="${WD[dow(m,d)]} ${d} ${name}${t.n.length?' · '+t.n.join(' · '):''}">${d}</div>`}
+ return `<div class="mon"><h4>${name}</h4><div class="mg">${h}</div></div>`}).join('');
+const fd=(m,d)=>`${WD[dow(m,d)]} ${d} ${MN[m-1].slice(0,3)}`;
+document.getElementById('lcn').innerHTML=CN.map(([m,a,b,n])=>`<li><span class="dt">${a===b?fd(m,a):`${a}–${b} ${MN[m-1].slice(0,3)}`}</span><span>${n} <span class="t">(${b-a+1} day${b>a?'s':''})</span></span></li>`).join('')+`<li><span class="dt">Working days</span><span>${CNW.map(([m,d])=>fd(m,d)).join(', ')}</span></li>`;
+document.getElementById('lzh').innerHTML=ZH.map(([m,d,n])=>`<li><span class="dt">${fd(m,d)}</span><span>${n}</span>${isWE(m,d)?'<span class="tag lost">lost</span>':'<span class="tag ok">day off</span>'}</li>`).join('');
+}
+</script>
+</body>
+</html>

@@ -28,12 +28,13 @@ Commits use the anonymous identity configured in this repo (`sanfans` + GitHub n
 - Data lives in JS arrays inside `index.html`:
   - `R` — regions: provinces (`pr`, Chinese names as in china.js), period `a` (late Apr–early May) and `b` (late May–early June) with verdict `v` (best/good/mixed/rainy), day `hi` / night `lo` °C, wear `w` (hot/day/fleece/cold), text `t`.
   - `CITIES` — map pins `[name, lng, lat, showOnPhone]`.
+- `holidays.html` is the 2027 holiday calendar: a self-contained page with its own copy of the base styles. The nav at the top of each page links the pages. Its data:
   - `CN`, `CNW` — China 2027 official holidays and make-up working days (State Council notice, 5 Nov 2026).
   - `ZH` — Zurich canton public holidays 2027.
 - Climate figures are typical averages, not forecasts; keep that caveat.
 
 ## Editing workflow
 
-1. Edit, then syntax-check the inline script: extract the last `<script>` block and run `node --check` on it.
+1. Edit, then syntax-check the inline script of each page you changed: extract the last `<script>` block and run `node --check` on it.
 2. Commit to `gh-pages` (or open a PR into it). The live site updates ~1 minute after a push.
 3. Keep pages working on a phone (400px wide) and in light and dark mode.
