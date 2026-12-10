@@ -33,7 +33,7 @@ h2{font:700 24px/1.2 "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 14px;lette
 .seg button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.hol{display:flex;gap:10px;align-items:flex-start;border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 16px;font-size:15px;max-width:80ch}
+.hol{display:block;border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 16px;font-size:15px;max-width:80ch}
 .hol b{color:var(--acc)}
 .main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
 .mapbox{position:relative;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
@@ -78,7 +78,7 @@ tbody tr.sel td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 <section class="band">
 <div class="wrap">
 <p class="brand">东游记 <span>Dōng yóu jì · Journey to the East</span></p>
-<nav class="nav" aria-label="Pages"><a href="./" aria-current="page">Weather map</a><a href="holidays.html">Holidays 2027</a></nav>
+<nav class="nav" aria-label="Pages"><a href="./" aria-current="page">Weather map</a><a href="places.html">Places</a><a href="holidays.html">Holidays 2027</a></nav>
 <h1>Where China's weather works in late spring</h1>
 <p class="lede">The north and west are at their best; the south slides into its rainy season. Tap a region for temperatures and what to expect.</p>
 <div class="ctrls">
@@ -108,45 +108,13 @@ tbody tr.sel td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
 <p class="foot">Typical climate (average day highs / night lows), not a forecast. Holiday dates from the State Council 2027 schedule (full calendar on the <a href="holidays.html">holidays page</a>). Taiwan is not covered.</p>
 </div>
 </section>
-</section>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+<script src="regions.js"></script>
 <script>
 {
-const VERD={best:{l:'Best time',c:'--best'},good:{l:'Good',c:'--good'},mixed:{l:'Mixed',c:'--mixed'},rainy:{l:'Rainy',c:'--rainy'}};
-const WEAR={hot:{l:'T-shirt all day',c:'--hot'},day:{l:'T-shirt by day, jacket at night',c:'--day'},fleece:{l:'Long sleeves or fleece',c:'--fleece'},cold:{l:'Real jacket, nights under 5 °C',c:'--cold'}};
+const {VERD,WEAR,R}=window.DYJ;
 const HOL={a:'<b>1–5 May: Labour Day Golden Week.</b> All of China travels: trains sell out, sights are packed. Aim for 20–30 April or 6–15 May.',b:'<b>Wed 9 June: Dragon Boat Festival</b>, one day only, a small crowd peak. No Golden Week in this window, so it is quieter.'};
-const R={
-north:{n:'North China',zh:'华北 · 西安',pl:'Beijing, Great Wall, Xi\'an, Pingyao',pr:['北京','天津','河北','山西','陕西','河南','山东'],
- a:{v:'good',hi:'22–28',lo:'10–15',w:'day',t:'Sunny and dry, the best season for the north. Windy; dust storms possible in April.'},
- b:{v:'good',hi:'28–32',lo:'16–20',w:'hot',t:'Hotter but still fairly dry; the rainy season only comes in July–August.'}},
-northeast:{n:'Northeast',zh:'东北',pl:'Harbin, Changbai Mountain, Dalian',pr:['黑龙江','吉林','辽宁'],
- a:{v:'mixed',hi:'15–22',lo:'4–10',w:'fleece',t:'Cool spring, trees only just leafing out. Mountains still partly closed.'},
- b:{v:'good',hi:'20–26',lo:'10–15',w:'day',t:'Pleasant and green; Changbai Mountain becomes accessible around June.'}},
-mongolia:{n:'Inner Mongolia',zh:'内蒙古',pl:'Hohhot, Hulunbuir grasslands',pr:['内蒙古'],
- a:{v:'mixed',hi:'15–20',lo:'2–8',w:'fleece',t:'Windy and cool; the grasslands are still brown.'},
- b:{v:'mixed',hi:'22–26',lo:'8–12',w:'day',t:'Warming up, but the grasslands only turn properly green from mid-June.'}},
-northwest:{n:'Xinjiang & Gansu',zh:'新疆 · 甘肃',pl:'Urumqi, Kashgar, Ili, Tian Shan, Dunhuang',pr:['新疆','甘肃','宁夏'],
- a:{v:'good',hi:'20–30',lo:'8–15',w:'day',t:'Dry and warm in the valleys; high passes can still be snowy. Meadows start greening in late May.'},
- b:{v:'best',hi:'25–32',lo:'12–18',w:'day',t:'Meadows green, wildflowers, high passes open. One of the best moments. Turpan is already very hot (35 °C+).'}},
-tibet:{n:'Tibet & Qinghai',zh:'西藏 · 青海',pl:'Lhasa, Everest base camp, Qinghai Lake',pr:['西藏','青海'],
- a:{v:'good',hi:'15–20',lo:'2–7',w:'cold',t:'Sunny and dry, strong sun. Cold nights, high altitude, permits needed for foreigners.'},
- b:{v:'good',hi:'20–23',lo:'7–10',w:'fleece',t:'Still sunny and dry; the rains come in July–August. Base camp stays near freezing.'}},
-sichuan:{n:'Sichuan & Chongqing',zh:'四川 · 重庆',pl:'Chengdu, Jiuzhaigou, Siguniang, Garzê',pr:['四川','重庆'],
- a:{v:'good',hi:'24–28',lo:'15–18',w:'day',t:'Chengdu humid and often grey. Jiuzhaigou green (15–20 °C), lakes at their best colour from May.'},
- b:{v:'good',hi:'27–30',lo:'19–22',w:'day',t:'Western Sichuan at its best: rhododendrons, lush valleys, 15–22 °C in the mountains. Chongqing already hot.'}},
-yunnan:{n:'Yunnan',zh:'云南',pl:'Kunming, Dali, Lijiang, Tiger Leaping Gorge',pr:['云南'],
- a:{v:'best',hi:'20–26',lo:'8–14',w:'day',t:'Dry season: sunny days, cool nights. One of the best picks in China. Shangri-La is colder (nights ~3 °C).'},
- b:{v:'mixed',hi:'22–26',lo:'14–16',w:'day',t:'Rainy season starts: mostly afternoon showers, sunny mornings, very green. Still very OK.'}},
-karst:{n:'Guilin, Guizhou & Hunan',zh:'广西 · 贵州 · 湖南',pl:'Guilin, Yangshuo, Zhangjiajie, Guizhou villages',pr:['广西','贵州','湖南'],
- a:{v:'mixed',hi:'24–30',lo:'18–22',w:'hot',t:'Wet season starts: very green and misty, atmospheric, but views can vanish in fog.'},
- b:{v:'rainy',hi:'28–32',lo:'22–24',w:'hot',t:'Peak rainy season; Li River flooding possible. Avoid.'}},
-east:{n:'East China',zh:'华东',pl:'Shanghai, Hangzhou, Suzhou, Huangshan',pr:['上海','江苏','浙江','安徽','江西','湖北'],
- a:{v:'good',hi:'20–27',lo:'14–19',w:'day',t:'Pleasant but humid, some showers. Huangshan summit cooler (15–20 °C).'},
- b:{v:'mixed',hi:'26–30',lo:'19–22',w:'hot',t:'Fine until early June; the plum rain (梅雨) usually starts around 10–20 June with weeks of drizzle.'}},
-south:{n:'South China',zh:'华南',pl:'Guangzhou, Hong Kong, Xiamen, Hainan',pr:['广东','海南','福建','香港','澳门'],
- a:{v:'mixed',hi:'27–32',lo:'22–25',w:'hot',t:'Hot, humid and stormy. Hainan is beach weather (30–32 °C).'},
- b:{v:'rainy',hi:'30–33',lo:'24–26',w:'hot',t:'Heavy downpours; first typhoons possible. Sticky.'}}};
 const CITIES=[['Beijing',116.4,39.9,1],['Xi\'an',108.94,34.34,1],['Shanghai',121.47,31.23,1],['Guilin',110.29,25.27,1],['Zhangjiajie',110.48,29.12,0],['Kunming',102.83,24.88,1],['Lijiang',100.23,26.87,0],['Chengdu',104.07,30.67,1],['Jiuzhaigou',103.92,33.26,0],['Lhasa',91.13,29.65,1],['Urumqi',87.62,43.83,1],['Kashgar',75.99,39.47,0],['Dunhuang',94.66,40.14,0],['Harbin',126.63,45.75,1],['Hohhot',111.75,40.84,0],['Guangzhou',113.26,23.13,1],['Sanya',109.51,18.25,0]];
 const ORDER=['northwest','tibet','yunnan','sichuan','north','northeast','mongolia','east','karst','south'];
 const prov={};for(const k in R)for(const p of R[k].pr)prov[p]=k;

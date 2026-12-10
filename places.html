@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东游记 · Places</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel planning, calm and clear
+   IDEA a guidebook's pinned fold-out map: ideas pinned on China, tinted by the season's weather
+   PICTURE province map lightly tinted by weather verdict, pins coloured by type of place
+   COLOUR same paper/ink/vermilion as the weather map; four pin colours for nature, culture, food, activity
+   TYPE Noto Sans SC bold for titles and Chinese names + Noto Sans text
+   LAYOUT laptop: map left two-thirds, place card right, list of places below; phone: title, controls, map, card, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120f);--ink:light-dark(#1b1714,#f1ece6);--mute:light-dark(#6b625b,#a89f97);--line:light-dark(#e4dfda,#38322d);--panel:light-dark(#f7f4f1,#1f1b17);--acc:light-dark(#d7261e,#ff6a5a);
+--best:light-dark(#e09a00,#f0b429);--good:light-dark(#f4d67c,#a38735);--mixed:light-dark(#cdc6db,#5d5672);--rainy:light-dark(#3f6fb5,#6b9ae0);--none:light-dark(#ebe7e3,#2a2622);
+--nature:light-dark(#2e8b57,#5cc489);--culture:light-dark(#7a4fb5,#b392e6);--food:light-dark(#d2691e,#f0954d);--activity:light-dark(#0f7f8a,#4cc3cf);--warn:light-dark(#8a5a00,#f0c060)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Noto Sans SC","Noto Sans",sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:700 24px/1.2 "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 14px;letter-spacing:-.01em}
+.brand{font:700 20px "Noto Sans SC",sans-serif;color:var(--acc);margin:0 0 14px}
+.brand span{font:400 15px "Noto Sans",sans-serif;color:var(--mute);margin-left:8px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 14px;font-size:15px}
+.nav a{color:var(--mute);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel);flex-wrap:wrap}
+.seg button,.chip{font:600 15px/1 "Noto Sans",sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 16px;min-height:42px;cursor:pointer}
+.seg button:hover,.chip:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;padding:0 14px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{color:var(--mute);background:none}
+.chip[aria-pressed=false] i{opacity:.3}
+.chip[aria-pressed=true]{background:var(--panel)}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.mapbox{position:relative;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#map{position:absolute;inset:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;opacity:.6}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.card .zh{font:500 15px "Noto Sans SC",sans-serif;color:var(--mute)}
+.card h3{font:700 26px/1.1 "Noto Sans SC","Noto Sans",sans-serif;margin:0;letter-spacing:-.01em}
+.card p{margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;padding:5px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.badge i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tip{border-left:3px solid var(--warn);padding:4px 0 4px 10px;font-size:15px}
+.other{border-top:1px solid var(--line);padding-top:10px;font-size:15px;color:var(--mute)}
+.src{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pl{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;min-height:44px}
+.pl:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.pl[aria-current=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pl b{font-size:16px;line-height:1.25}
+.pl .zh{font:500 14px "Noto Sans SC",sans-serif;color:var(--mute)}
+.pl .row{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute)}
+.pl .row span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pl .row i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.foot{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{min-height:420px}}
+@media(max-width:600px){.mapbox{min-height:340px}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<p class="brand">东游记 <span>Dōng yóu jì · Journey to the East</span></p>
+<nav class="nav" aria-label="Pages"><a href="./">Weather map</a><a href="places.html" aria-current="page">Places</a><a href="holidays.html">Holidays 2027</a></nav>
+<h1>Places worth the trip</h1>
+<p class="lede">A pool of ideas from videos and articles, each checked against the weather of its region. Pick a period to see which places are in season.</p>
+<div class="ctrls">
+<div class="seg" role="group" aria-label="Period">
+<button id="pa" data-p="a" aria-pressed="false">Late Apr – early May</button>
+<button id="pb" data-p="b" aria-pressed="true">Late May – early June</button>
+</div>
+<div class="chips" id="types" role="group" aria-label="Type of place"></div>
+<button class="chip" id="ok" aria-pressed="false"><i style="background:var(--best)"></i>Only good weather</button>
+</div>
+<div class="main">
+<div>
+<div class="mapbox"><div id="map" role="img" aria-label="Map of China with pinned places"></div></div>
+<div class="legend" id="legend"></div>
+</div>
+<aside class="card" id="card" aria-live="polite"></aside>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2 id="count">All places</h2>
+<div class="grid" id="list"></div>
+<p class="foot" id="sources"></p>
+<p class="foot">Weather badges come from the region data on the <a href="./">weather map</a> (typical climate, not a forecast). This is an ideas list, not an itinerary.</p>
+</div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+<script src="regions.js"></script>
+<script src="places.js"></script>
+<script>
+{
+const {VERD,R}=window.DYJ;const P=window.PLACES||[];const SRC=window.SOURCES||{};
+const TYPES={nature:'Nature',culture:'Culture',food:'Food & drink',activity:'Activity'};
+const PER={a:'Late Apr – early May',b:'Late May – early June'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prov={};for(const k in R)for(const p of R[k].pr)prov[p]=k;
+let st={p:'b',types:Object.keys(TYPES),ok:false,sel:null};
+try{const s=JSON.parse(localStorage.getItem('dyj-places')||'{}');if(PER[s.p])st.p=s.p;if(Array.isArray(s.types))st.types=s.types.filter(t=>TYPES[t]);if(typeof s.ok==='boolean')st.ok=s.ok}catch(e){}
+const h=decodeURIComponent(location.hash.slice(1));if(P.some(x=>x.id===h))st.sel=h;
+const save=()=>{try{localStorage.setItem('dyj-places',JSON.stringify({p:st.p,types:st.types,ok:st.ok}))}catch(e){}};
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const alpha=(c,a)=>{const m=c.match(/[\d.]+/g);return m&&m.length>=3?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c};
+const wx=x=>R[x.r]?R[x.r][st.p]:null;
+const good=x=>{const w=wx(x);return w&&(w.v==='best'||w.v==='good')};
+const visible=()=>P.filter(x=>st.types.includes(x.type)&&(!st.ok||good(x)));
+const el=document.getElementById('map');
+const chart=window.echarts?echarts.init(el):null;
+document.getElementById('types').innerHTML=Object.keys(TYPES).map(t=>`<button class="chip" data-t="${t}"><i style="background:var(--${t})"></i>${TYPES[t]}</button>`).join('');
+const vbadge=w=>w?`<span class="badge"><i style="background:var(${VERD[w.v].c})"></i>${VERD[w.v].l}</span>`:'';
+function render(){
+ const V=visible();
+ if(!V.some(x=>x.id===st.sel))st.sel=V[0]?V[0].id:null;
+ for(const p of ['a','b'])document.getElementById('p'+p).setAttribute('aria-pressed',st.p===p);
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',st.types.includes(b.dataset.t)));
+ document.getElementById('ok').setAttribute('aria-pressed',st.ok);
+ document.getElementById('legend').innerHTML='Map tint, '+esc(PER[st.p])+': '+Object.keys(VERD).map(k=>`<span><i style="background:var(${VERD[k].c})"></i>${VERD[k].l}</span>`).join('');
+ const x=P.find(q=>q.id===st.sel),card=document.getElementById('card');
+ if(!x){card.innerHTML='<p class="empty">No place matches these filters. Switch a type back on, or turn off “Only good weather”.</p>'}
+ else{const w=wx(x),o=R[x.r]?R[x.r][st.p==='a'?'b':'a']:null,op=st.p==='a'?'b':'a';
+  card.innerHTML=`<div><div class="zh">${esc(x.zh)}</div><h3>${esc(x.n)}</h3></div>
+  <div class="meta"><span class="badge"><i style="background:var(--${esc(x.type)})"></i>${esc(TYPES[x.type]||x.type)}</span>${vbadge(w)}${x.status?`<span class="badge">${x.status==='must'?'Must do':'Maybe'}</span>`:''}</div>
+  <p>${esc(x.what)}</p>${x.tip?`<p class="tip">${esc(x.tip)}</p>`:''}
+  ${w?`<p class="src">${esc(R[x.r].n)}, ${esc(PER[st.p])}: ${esc(w.t)}</p>`:''}
+  ${o?`<div class="other"><b>${esc(PER[op])}:</b> ${VERD[o.v].l} in this region.</div>`:''}
+  <p class="src">Source: ${(x.src||[]).map(k=>SRC[k]?`<a href="${esc(SRC[k].url)}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`:esc(k)).join(', ')||'own idea'}</p>`}
+ document.getElementById('count').textContent=V.length===P.length?`All places (${P.length})`:`${V.length} of ${P.length} places`;
+ document.getElementById('list').innerHTML=V.map(q=>{const w=wx(q);return `<button class="pl" data-id="${esc(q.id)}" aria-current="${q.id===st.sel}"><b>${esc(q.n)}</b><span class="zh">${esc(q.zh)}</span>
+  <span class="row"><span><i style="background:var(--${esc(q.type)})"></i>${esc(TYPES[q.type]||q.type)}</span>${w?`<span><i style="background:var(${VERD[w.v].c})"></i>${VERD[w.v].l}</span>`:''}<span>${esc(R[q.r]?R[q.r].n:'')}</span></span></button>`}).join('')||'<p class="empty">No places match these filters.</p>';
+ document.getElementById('sources').innerHTML='Sources: '+Object.keys(SRC).map(k=>`<a href="${esc(SRC[k].url)}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`).join(' · ');
+ if(!chart)return;
+ const W=el.clientWidth,narrow=W<520,ink=col('--ink'),bg=col('--bg');
+ const vk=Object.keys(VERD);
+ const data=Object.keys(prov).map(p=>({name:p,value:vk.indexOf(R[prov[p]][st.p].v)}));
+ chart.setOption({
+  tooltip:{trigger:'item',formatter:q=>{if(q.seriesType==='scatter'){const z=q.data.x;return `<b>${esc(z.n)}</b><br>${esc(TYPES[z.type])}`}const k=prov[q.name];return k?`${esc(R[k].n)}: ${VERD[R[k][st.p].v].l}`:''}},
+  visualMap:{show:false,type:'piecewise',seriesIndex:0,pieces:vk.map((k,i)=>({value:i,color:alpha(col(VERD[k].c),.42)})),outOfRange:{color:col('--none')}},
+  geo:{map:'china',roam:false,top:narrow?8:20,bottom:narrow?8:20,left:'center',silent:true,label:{show:false},
+   itemStyle:{areaColor:col('--none'),borderColor:bg,borderWidth:1}},
+  series:[{type:'map',geoIndex:0,data,silent:true},
+   {type:'scatter',coordinateSystem:'geo',zlevel:1,
+    data:V.map(q=>({name:q.n,value:q.at,x:q,symbolSize:q.id===st.sel?(narrow?16:20):(narrow?10:13),
+     itemStyle:{color:col('--'+q.type),borderColor:q.id===st.sel?ink:bg,borderWidth:q.id===st.sel?3:2},
+     label:{show:q.id===st.sel&&!narrow,position:'right',formatter:q.n,fontSize:13,fontWeight:600,color:ink,textBorderColor:bg,textBorderWidth:3}}))}]},true);
+}
+function pick(id,scroll){st.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){}render();
+ if(scroll)document.getElementById(innerWidth<900?'card':'map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
+if(chart)chart.on('click',q=>{if(q.seriesType==='scatter')pick(q.data.x.id,innerWidth<900)});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{st.p=b.dataset.p;save();render()}));
+document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
+ st.types=st.types.includes(t)?st.types.filter(z=>z!==t):[...st.types,t];save();render()});
+document.getElementById('ok').addEventListener('click',()=>{st.ok=!st.ok;save();render()});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)});
+addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(P.some(q=>q.id===id)&&id!==st.sel){st.sel=id;render()}});
+let lastW=0;const ro=new ResizeObserver(()=>{if(!chart)return;chart.resize();const w=el.clientWidth;if((w<520)!==(lastW<520))render();lastW=w});ro.observe(el);
+const mo=new MutationObserver(render);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+if(!chart)el.textContent='The map could not load; the list below has every place.';
+render();
+}
+</script>
+</body>
+</html>
