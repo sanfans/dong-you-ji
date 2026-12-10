@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>东游记 · Journey to the East</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel planning, calm and clear
+   IDEA a traveller's when-to-go climate map, like a printed guidebook fold-out
+   PICTURE China's provinces coloured by region verdict, with key cities pinned
+   COLOUR white paper, ink, vermilion accent; sun-gold to rain-blue scale, red-to-blue for clothing
+   TYPE Noto Sans SC bold for titles and Chinese names + Noto Sans text
+   LAYOUT laptop: map left two-thirds, region card right; phone: title, controls, map, card, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120f);--ink:light-dark(#1b1714,#f1ece6);--mute:light-dark(#6b625b,#a89f97);--line:light-dark(#e4dfda,#38322d);--panel:light-dark(#f7f4f1,#1f1b17);--acc:light-dark(#d7261e,#ff6a5a);
+--best:light-dark(#e09a00,#f0b429);--good:light-dark(#f4d67c,#a38735);--mixed:light-dark(#cdc6db,#5d5672);--rainy:light-dark(#3f6fb5,#6b9ae0);
+--hot:light-dark(#d9432f,#e2614d);--day:light-dark(#f2a65a,#c9843f);--fleece:light-dark(#a9cbe8,#4d7ca6);--cold:light-dark(#2e5c9a,#9cc0ee);--none:light-dark(#ebe7e3,#2a2622)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Noto Sans SC","Noto Sans",sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font:700 24px/1.2 "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 14px;letter-spacing:-.01em}
+.brand{font:700 20px "Noto Sans SC",sans-serif;color:var(--acc);margin:0 0 14px}
+.brand span{font:400 15px "Noto Sans",sans-serif;color:var(--mute);margin-left:8px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel);flex-wrap:wrap}
+.seg button{font:600 15px/1 "Noto Sans",sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 16px;min-height:42px;cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hol{display:flex;gap:10px;align-items:flex-start;border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 16px;font-size:15px;max-width:80ch}
+.hol b{color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.mapbox{position:relative;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#map{position:absolute;inset:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.card .zh{font:500 15px "Noto Sans SC",sans-serif;color:var(--mute)}
+.card h3{font:700 26px/1.1 "Noto Sans SC","Noto Sans",sans-serif;margin:0;letter-spacing:-.01em}
+.card .places{color:var(--mute);font-size:15px;margin:2px 0 0}
+.badge{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.badge i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.temps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.temps div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.temps small{display:block;color:var(--mute);font-size:13px}
+.temps strong{font-size:clamp(22px,2.4vw,28px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.card p{margin:0}
+.other{border-top:1px solid var(--line);padding-top:12px;font-size:15px;color:var(--mute)}
+.other b{color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td .v{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+td .v i{width:10px;height:10px;border-radius:50%;display:inline-block}
+td .t{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--panel)}
+tbody tr.sel td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.foot{font-size:13px;color:var(--mute);margin-top:14px}
+:root{--zh:light-dark(#1f5fbf,#7fa9ff)}
+.calleg{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;margin:0 0 18px}
+.calleg span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.calleg .d{width:24px;height:24px;aspect-ratio:auto;font-size:11px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:22px 26px}
+.mon h4{font:700 16px "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 6px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mg .h{font-size:12px;color:var(--mute);text-align:center}
+.d{aspect-ratio:1;display:grid;place-items:center;font-size:13px;border-radius:6px;position:relative;font-variant-numeric:tabular-nums}
+.we{color:var(--mute)}
+.cn-rush{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.cn-off{background:var(--acc);color:#fff;font-weight:700}
+.cn-work{background:repeating-linear-gradient(45deg,transparent 0 3px,color-mix(in srgb,var(--ink) 30%,transparent) 3px 5px);color:var(--ink);font-weight:700}
+.leave{background:color-mix(in srgb,var(--zh) 22%,transparent);color:var(--ink)}
+.zh-free{box-shadow:inset 0 0 0 2px var(--zh);font-weight:700}
+.zh-lost{outline:2px dashed var(--zh);outline-offset:-2px}
+.win::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--best)}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:30px}
+.lists h3{font:700 18px "Noto Sans SC","Noto Sans",sans-serif;margin:0 0 8px}
+.lists ul{list-style:none;margin:0;padding:0}
+.lists li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lists li .dt{flex:none;width:8.5em;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tag{font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;align-self:center;margin-left:auto}
+.tag.lost{background:color-mix(in srgb,var(--zh) 14%,transparent);color:var(--zh)}
+.tag.ok{background:var(--panel);color:var(--mute)}
+.tips{margin:0;padding-left:1.2em}
+.tips li{border:0;display:list-item;padding:4px 0}
+@media print{.noprint{display:none}.band{padding:8px}.d,.tag,.cn-off,.leave{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.mapbox{min-height:420px}}
+@media(max-width:600px){.mapbox{min-height:340px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:first-child{font-weight:700}.stack td:first-child::before{content:none}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<p class="brand">东游记 <span>Dōng yóu jì · Journey to the East</span></p>
+<h1>Where China's weather works in late spring</h1>
+<p class="lede">The north and west are at their best; the south slides into its rainy season. Tap a region for temperatures and what to expect.</p>
+<div class="ctrls">
+<div class="seg" role="group" aria-label="Period">
+<button id="pa" data-p="a" aria-pressed="true">Late Apr – early May</button>
+<button id="pb" data-p="b" aria-pressed="false">Late May – early June</button>
+</div>
+<div class="seg" role="group" aria-label="View">
+<button id="vw" data-v="w" aria-pressed="true">Weather</button>
+<button id="vc" data-v="c" aria-pressed="false">What to wear</button>
+</div>
+</div>
+<p class="hol" id="hol"></p>
+<div class="main">
+<div>
+<div class="mapbox"><div id="map" role="img" aria-label="Map of China coloured by region"></div></div>
+<div class="legend" id="legend"></div>
+</div>
+<aside class="card" id="card" aria-live="polite"></aside>
+</div>
+</div>
+</section>
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>All regions, both periods</h2>
+<table class="stack"><thead><tr><th>Region</th><th>Late Apr – early May</th><th>Late May – early June</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="foot">Typical climate (average day highs / night lows), not a forecast. Holiday dates from the State Council 2027 schedule. Taiwan is not covered.</p>
+</div>
+</section>
+<section class="band" id="cal" style="border-top:1px solid var(--line)">
+<div class="wrap">
+<h2>2027: China's holidays next to Zurich's</h2>
+<p class="lede">Red blocks are when all of China travels. Five of Zurich's ten holidays fall on a weekend, so you lose them. The best trip window is Ascension to Whit Monday (6–17 May): 12 days off for 6 days of leave, right after Golden Week.</p>
+<div class="calleg">
+<span><i class="d cn-off">1</i>China: day off (crowds)</span>
+<span><i class="d cn-work">1</i>China: weekend working day</span>
+<span><i class="d cn-rush">1</i>Spring Festival travel rush (about)</span>
+<span><i class="d zh-free">1</i>Zurich holiday on a weekday</span>
+<span><i class="d zh-lost we">1</i>Zurich holiday on a weekend (lost)</span>
+<span><i class="d leave">1</i>Leave to take for 6–17 May</span>
+<span><i class="d win">1</i>Your candidate travel windows</span>
+</div>
+<div class="months" id="months"></div>
+<div class="lists">
+<div><h3>China 2027</h3><ul id="lcn"></ul></div>
+<div><h3>Zurich 2027</h3><ul id="lzh"></ul></div>
+<div><h3>Smart windows</h3><ul class="tips">
+<li><b>6–17 May (best):</b> Ascension (Thu 6) + Whit Monday (Mon 17). Take 7 May and 10–14 May off: 6 days of leave for 12 days away. Golden Week has just ended, and Yunnan, Sichuan and the north are good then.</li>
+<li><b>Late May – early June:</b> no Zurich holidays, so 9 days away cost 5 days of leave. Quiet in China apart from Wed 9 June. Best for Xinjiang, western Sichuan and Tibet.</li>
+<li><b>Easter, 26 Mar – 4 Apr:</b> 4 days of leave (30 Mar – 2 Apr) for 10 days. Calm in China until Qingming (3–5 Apr). Not covered on the weather map; Yunnan is dry and good in March.</li>
+<li><b>Avoid:</b> about 22 Jan – 2 Mar (Spring Festival rush), 1–5 May and 1–7 Oct.</li>
+</ul></div>
+</div>
+<p class="foot">Zurich: canton public holidays (Sechseläuten and Knabenschiessen afternoons not included). China: official 2027 State Council schedule; the travel rush (春运) dates are approximate.</p>
+</div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+<script>
+{
+const VERD={best:{l:'Best time',c:'--best'},good:{l:'Good',c:'--good'},mixed:{l:'Mixed',c:'--mixed'},rainy:{l:'Rainy',c:'--rainy'}};
+const WEAR={hot:{l:'T-shirt all day',c:'--hot'},day:{l:'T-shirt by day, jacket at night',c:'--day'},fleece:{l:'Long sleeves or fleece',c:'--fleece'},cold:{l:'Real jacket, nights under 5 °C',c:'--cold'}};
+const HOL={a:'<b>1–5 May: Labour Day Golden Week.</b> All of China travels: trains sell out, sights are packed. Aim for 20–30 April or 6–15 May.',b:'<b>Wed 9 June: Dragon Boat Festival</b>, one day only, a small crowd peak. No Golden Week in this window, so it is quieter.'};
+const R={
+north:{n:'North China',zh:'华北 · 西安',pl:'Beijing, Great Wall, Xi\'an, Pingyao',pr:['北京','天津','河北','山西','陕西','河南','山东'],
+ a:{v:'good',hi:'22–28',lo:'10–15',w:'day',t:'Sunny and dry, the best season for the north. Windy; dust storms possible in April.'},
+ b:{v:'good',hi:'28–32',lo:'16–20',w:'hot',t:'Hotter but still fairly dry; the rainy season only comes in July–August.'}},
+northeast:{n:'Northeast',zh:'东北',pl:'Harbin, Changbai Mountain, Dalian',pr:['黑龙江','吉林','辽宁'],
+ a:{v:'mixed',hi:'15–22',lo:'4–10',w:'fleece',t:'Cool spring, trees only just leafing out. Mountains still partly closed.'},
+ b:{v:'good',hi:'20–26',lo:'10–15',w:'day',t:'Pleasant and green; Changbai Mountain becomes accessible around June.'}},
+mongolia:{n:'Inner Mongolia',zh:'内蒙古',pl:'Hohhot, Hulunbuir grasslands',pr:['内蒙古'],
+ a:{v:'mixed',hi:'15–20',lo:'2–8',w:'fleece',t:'Windy and cool; the grasslands are still brown.'},
+ b:{v:'mixed',hi:'22–26',lo:'8–12',w:'day',t:'Warming up, but the grasslands only turn properly green from mid-June.'}},
+northwest:{n:'Xinjiang & Gansu',zh:'新疆 · 甘肃',pl:'Urumqi, Kashgar, Ili, Tian Shan, Dunhuang',pr:['新疆','甘肃','宁夏'],
+ a:{v:'good',hi:'20–30',lo:'8–15',w:'day',t:'Dry and warm in the valleys; high passes can still be snowy. Meadows start greening in late May.'},
+ b:{v:'best',hi:'25–32',lo:'12–18',w:'day',t:'Meadows green, wildflowers, high passes open. One of the best moments. Turpan is already very hot (35 °C+).'}},
+tibet:{n:'Tibet & Qinghai',zh:'西藏 · 青海',pl:'Lhasa, Everest base camp, Qinghai Lake',pr:['西藏','青海'],
+ a:{v:'good',hi:'15–20',lo:'2–7',w:'cold',t:'Sunny and dry, strong sun. Cold nights, high altitude, permits needed for foreigners.'},
+ b:{v:'good',hi:'20–23',lo:'7–10',w:'fleece',t:'Still sunny and dry; the rains come in July–August. Base camp stays near freezing.'}},
+sichuan:{n:'Sichuan & Chongqing',zh:'四川 · 重庆',pl:'Chengdu, Jiuzhaigou, Siguniang, Garzê',pr:['四川','重庆'],
+ a:{v:'good',hi:'24–28',lo:'15–18',w:'day',t:'Chengdu humid and often grey. Jiuzhaigou green (15–20 °C), lakes at their best colour from May.'},
+ b:{v:'good',hi:'27–30',lo:'19–22',w:'day',t:'Western Sichuan at its best: rhododendrons, lush valleys, 15–22 °C in the mountains. Chongqing already hot.'}},
+yunnan:{n:'Yunnan',zh:'云南',pl:'Kunming, Dali, Lijiang, Tiger Leaping Gorge',pr:['云南'],
+ a:{v:'best',hi:'20–26',lo:'8–14',w:'day',t:'Dry season: sunny days, cool nights. One of the best picks in China. Shangri-La is colder (nights ~3 °C).'},
+ b:{v:'mixed',hi:'22–26',lo:'14–16',w:'day',t:'Rainy season starts: mostly afternoon showers, sunny mornings, very green. Still very OK.'}},
+karst:{n:'Guilin, Guizhou & Hunan',zh:'广西 · 贵州 · 湖南',pl:'Guilin, Yangshuo, Zhangjiajie, Guizhou villages',pr:['广西','贵州','湖南'],
+ a:{v:'mixed',hi:'24–30',lo:'18–22',w:'hot',t:'Wet season starts: very green and misty, atmospheric, but views can vanish in fog.'},
+ b:{v:'rainy',hi:'28–32',lo:'22–24',w:'hot',t:'Peak rainy season; Li River flooding possible. Avoid.'}},
+east:{n:'East China',zh:'华东',pl:'Shanghai, Hangzhou, Suzhou, Huangshan',pr:['上海','江苏','浙江','安徽','江西','湖北'],
+ a:{v:'good',hi:'20–27',lo:'14–19',w:'day',t:'Pleasant but humid, some showers. Huangshan summit cooler (15–20 °C).'},
+ b:{v:'mixed',hi:'26–30',lo:'19–22',w:'hot',t:'Fine until early June; the plum rain (梅雨) usually starts around 10–20 June with weeks of drizzle.'}},
+south:{n:'South China',zh:'华南',pl:'Guangzhou, Hong Kong, Xiamen, Hainan',pr:['广东','海南','福建','香港','澳门'],
+ a:{v:'mixed',hi:'27–32',lo:'22–25',w:'hot',t:'Hot, humid and stormy. Hainan is beach weather (30–32 °C).'},
+ b:{v:'rainy',hi:'30–33',lo:'24–26',w:'hot',t:'Heavy downpours; first typhoons possible. Sticky.'}}};
+const CITIES=[['Beijing',116.4,39.9,1],['Xi\'an',108.94,34.34,1],['Shanghai',121.47,31.23,1],['Guilin',110.29,25.27,1],['Zhangjiajie',110.48,29.12,0],['Kunming',102.83,24.88,1],['Lijiang',100.23,26.87,0],['Chengdu',104.07,30.67,1],['Jiuzhaigou',103.92,33.26,0],['Lhasa',91.13,29.65,1],['Urumqi',87.62,43.83,1],['Kashgar',75.99,39.47,0],['Dunhuang',94.66,40.14,0],['Harbin',126.63,45.75,1],['Hohhot',111.75,40.84,0],['Guangzhou',113.26,23.13,1],['Sanya',109.51,18.25,0]];
+const ORDER=['northwest','tibet','yunnan','sichuan','north','northeast','mongolia','east','karst','south'];
+const prov={};for(const k in R)for(const p of R[k].pr)prov[p]=k;
+let st={p:'a',v:'w',sel:'yunnan'};
+try{const s=JSON.parse(localStorage.getItem('cnwx')||'{}');if(s.p)st.p=s.p;if(s.v)st.v=s.v;if(R[s.sel])st.sel=s.sel}catch(e){}
+const save=()=>{try{localStorage.setItem('cnwx',JSON.stringify(st))}catch(e){}};
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const scale=()=>st.v==='w'?VERD:WEAR;
+const key=(r,p)=>st.v==='w'?R[r][p].v:R[r][p].w;
+const el=document.getElementById('map');
+const chart=window.echarts?echarts.init(el):null;
+function render(){
+ const S=scale(),keys=Object.keys(S),W=el.clientWidth,narrow=W<520;
+ document.getElementById('pa').setAttribute('aria-pressed',st.p==='a');document.getElementById('pb').setAttribute('aria-pressed',st.p==='b');
+ document.getElementById('vw').setAttribute('aria-pressed',st.v==='w');document.getElementById('vc').setAttribute('aria-pressed',st.v==='c');
+ document.getElementById('hol').innerHTML=HOL[st.p];
+ document.getElementById('legend').innerHTML=keys.map(k=>`<span><i style="background:var(${S[k].c})"></i>${S[k].l}</span>`).join('')+`<span><i style="background:var(--none)"></i>Not covered</span>`;
+ const r=R[st.sel],d=r[st.p],o=r[st.p==='a'?'b':'a'],oL=st.p==='a'?'Late May – early June':'Late Apr – early May';
+ document.getElementById('card').innerHTML=`<div><div class="zh">${r.zh}</div><h3>${r.n}</h3><p class="places">${r.pl}</p></div>
+ <span class="badge"><i style="background:var(${VERD[d.v].c})"></i>${VERD[d.v].l}</span>
+ <div class="temps"><div><small>Day</small><strong>${d.hi} °C</strong></div><div><small>Night</small><strong>${d.lo} °C</strong></div></div>
+ <p><b>Wear:</b> ${WEAR[d.w].l}</p><p>${d.t}</p>
+ <div class="other"><b>${oL}:</b> ${VERD[o.v].l}, ${o.hi} °C by day. ${o.t}</div>
+ <div class="hint">Tap another region on the map or in the table.</div>`;
+ document.getElementById('tb').innerHTML=ORDER.map(k=>{const c=p=>{const x=R[k][p];return `<span class="v"><i style="background:var(${VERD[x.v].c})"></i>${VERD[x.v].l}</span> <span class="t">${x.hi} °C</span>`};
+  return `<tr data-r="${k}" class="${k===st.sel?'sel':''}"><td>${R[k].n}</td><td data-l="Late Apr – early May">${c('a')}</td><td data-l="Late May – early June">${c('b')}</td></tr>`}).join('');
+ if(!chart)return;
+ const ink=col('--ink'),bg=col('--bg'),line=col('--line'),acc=col('--acc');
+ const data=Object.keys(prov).map(p=>({name:p,value:keys.indexOf(key(prov[p],st.p))}));
+ chart.setOption({
+  tooltip:{trigger:'item',formatter:x=>{if(x.seriesType==='scatter')return x.name;const k=prov[x.name];if(!k)return'';const d=R[k][st.p];return `<b>${R[k].n}</b><br>${VERD[d.v].l} · ${d.hi} °C<br>${WEAR[d.w].l}`}},
+  visualMap:{show:false,type:'piecewise',seriesIndex:0,pieces:keys.map((k,i)=>({value:i,color:col(S[k].c)})),outOfRange:{color:col('--none')}},
+  geo:{map:'china',roam:false,top:narrow?8:20,bottom:narrow?8:20,left:'center',
+   label:{show:false},emphasis:{label:{show:false},itemStyle:{areaColor:acc}},
+   itemStyle:{areaColor:col('--none'),borderColor:bg,borderWidth:1},
+   regions:Object.keys(prov).filter(p=>prov[p]===st.sel).map(p=>({name:p,itemStyle:{borderColor:ink,borderWidth:2}}))},
+  series:[{type:'map',geoIndex:0,data},
+   {type:'scatter',coordinateSystem:'geo',symbolSize:narrow?5:7,itemStyle:{color:ink},silent:false,
+    label:{show:true,position:'right',fontSize:12,color:ink,textBorderColor:bg,textBorderWidth:3,formatter:x=>(!narrow||x.data.k)?x.name:''},
+    data:CITIES.map(c=>({name:c[0],value:[c[1],c[2]],k:c[3]}))}]},true);
+}
+function pick(k){if(!R[k])return;st.sel=k;save();render();if(innerWidth<900)document.getElementById('card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
+if(chart)chart.on('click',x=>{if(x.seriesType==='map')pick(prov[x.name])});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{st.p=b.dataset.p;save();render()}));
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{st.v=b.dataset.v;save();render()}));
+document.getElementById('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)pick(tr.dataset.r)});
+let lastW=0;const ro=new ResizeObserver(()=>{if(!chart)return;chart.resize();const w=el.clientWidth;if((w<520)!==(lastW<520))render();lastW=w});ro.observe(el);
+const mo=new MutationObserver(render);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+if(!chart)el.textContent='The map could not load; the table below has everything.';
+render();
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const k2=(m,d)=>`${m}-${d}`;const tags={};
+const add=(m,d1,d2,c,n)=>{for(let d=d1;d<=d2;d++){const k=k2(m,d);(tags[k]=tags[k]||{c:[],n:[]}).c.push(c);if(n)tags[k].n.push(n)}};
+const CN=[[1,1,3,'New Year'],[2,5,13,'Spring Festival 春节'],[4,3,5,'Qingming 清明'],[5,1,5,'Labour Day Golden Week'],[6,9,9,'Dragon Boat 端午'],[9,15,15,'Mid-Autumn 中秋'],[10,1,7,'National Day Golden Week 国庆']];
+const CNW=[[1,31],[2,14],[5,8],[9,26],[10,9]];
+const ZH=[[1,1,'New Year'],[1,2,'Berchtoldstag'],[3,26,'Good Friday'],[3,29,'Easter Monday'],[5,1,'Labour Day'],[5,6,'Ascension'],[5,17,'Whit Monday'],[8,1,'National Day'],[12,25,'Christmas'],[12,26,'St Stephen\'s Day']];
+const dow=(m,d)=>new Date(2027,m-1,d).getDay();const isWE=(m,d)=>{const w=dow(m,d);return w===0||w===6};
+add(1,22,31,'cn-rush');add(2,1,28,'cn-rush');add(3,1,2,'cn-rush');
+add(4,20,30,'win');add(5,1,10,'win');add(5,20,31,'win');add(6,1,12,'win');
+CN.forEach(([m,a,b,n])=>add(m,a,b,'cn-off','China: '+n));
+CNW.forEach(([m,d])=>add(m,d,d,'cn-work','China: working day'));
+ZH.forEach(([m,d,n])=>add(m,d,d,isWE(m,d)?'zh-lost':'zh-free','Zurich: '+n+(isWE(m,d)?' (weekend, lost)':'')));
+[[5,7],[5,10],[5,11],[5,12],[5,13],[5,14]].forEach(([m,d])=>add(m,d,d,'leave','Take leave'));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+document.getElementById('months').innerHTML=MN.map((name,i)=>{const m=i+1,n=new Date(2027,m,0).getDate(),lead=(dow(m,1)+6)%7;let h=['M','T','W','T','F','S','S'].map(x=>`<div class="h">${x}</div>`).join('')+'<div></div>'.repeat(lead);
+ for(let d=1;d<=n;d++){const t=tags[k2(m,d)]||{c:[],n:[]};let c=t.c.slice();if(c.includes('cn-off')||c.includes('cn-work'))c=c.filter(x=>x!=='cn-rush');
+  if(c.includes('cn-off'))c=c.filter(x=>x!=='leave');
+  h+=`<div class="d${isWE(m,d)?' we':''} ${c.join(' ')}" title="${WD[dow(m,d)]} ${d} ${name}${t.n.length?' · '+t.n.join(' · '):''}">${d}</div>`}
+ return `<div class="mon"><h4>${name}</h4><div class="mg">${h}</div></div>`}).join('');
+const fd=(m,d)=>`${WD[dow(m,d)]} ${d} ${MN[m-1].slice(0,3)}`;
+document.getElementById('lcn').innerHTML=CN.map(([m,a,b,n])=>`<li><span class="dt">${a===b?fd(m,a):`${a}–${b} ${MN[m-1].slice(0,3)}`}</span><span>${n} <span class="t">(${b-a+1} day${b>a?'s':''})</span></span></li>`).join('')+`<li><span class="dt">Working days</span><span>${CNW.map(([m,d])=>fd(m,d)).join(', ')}</span></li>`;
+document.getElementById('lzh').innerHTML=ZH.map(([m,d,n])=>`<li><span class="dt">${fd(m,d)}</span><span>${n}</span>${isWE(m,d)?'<span class="tag lost">lost</span>':'<span class="tag ok">day off</span>'}</li>`).join('');
+}
+</script>
+</body>
+</html>
