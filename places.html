@@ -6,6 +6,7 @@
 <title>东游记 · Places</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 /* VOICE everyday travel planning, calm and clear
    IDEA a guidebook's pinned fold-out map: ideas pinned on China, tinted by the season's weather
@@ -46,8 +47,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chip[aria-pressed=false] i{opacity:.3}
 .chip[aria-pressed=true]{background:var(--panel)}
 .main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.mapbox{position:relative;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.mapbox{position:relative;overflow:hidden;min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 #map{position:absolute;inset:0}
+.pin{width:16px;height:16px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45);padding:0;cursor:pointer}
+.pin::before{content:"";position:absolute;inset:-12px}
+.pin.sel{width:24px;height:24px;border:3px solid var(--ink);z-index:3}
+.pin span{display:none;position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);white-space:nowrap;font:600 13px/1.3 "Noto Sans",sans-serif;color:var(--ink);background:var(--bg);padding:2px 7px;border-radius:6px;border:1px solid var(--line);pointer-events:none}
+.pin.sel span{display:block}
+.pin:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.maplibregl-ctrl-reset .maplibregl-ctrl-icon{font:600 17px/29px "Noto Sans",sans-serif;color:#333}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-block;opacity:.6}
@@ -93,7 +101,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </div>
 <div class="main">
 <div>
-<div class="mapbox"><div id="map" role="img" aria-label="Map of China with pinned places"></div></div>
+<div class="mapbox"><div id="map" role="region" aria-label="Map of China with pinned places"></div></div>
 <div class="legend" id="legend"></div>
 </div>
 <aside class="card" id="card" aria-live="polite"></aside>
@@ -105,11 +113,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <h2 id="count">All places</h2>
 <div class="grid" id="list"></div>
 <p class="foot" id="sources"></p>
-<p class="foot">Weather badges come from the region data on the <a href="./">weather map</a> (typical climate, not a forecast). This is an ideas list, not an itinerary.</p>
+<p class="foot">Map: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Ctrl + scroll (or two fingers on a phone) to zoom. Weather badges come from the region data on the <a href="./">weather map</a> (typical climate, not a forecast). This is an ideas list, not an itinerary.</p>
 </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script src="regions.js"></script>
 <script src="places.js"></script>
 <script>
@@ -125,12 +132,54 @@ const h=decodeURIComponent(location.hash.slice(1));if(P.some(x=>x.id===h))st.sel
 const save=()=>{try{localStorage.setItem('dyj-places',JSON.stringify({p:st.p,types:st.types,ok:st.ok}))}catch(e){}};
 const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-const alpha=(c,a)=>{const m=c.match(/[\d.]+/g);return m&&m.length>=3?`rgba(${m[0]},${m[1]},${m[2]},${a})`:c};
 const wx=x=>R[x.r]?R[x.r][st.p]:null;
 const good=x=>{const w=wx(x);return w&&(w.v==='best'||w.v==='good')};
 const visible=()=>P.filter(x=>st.types.includes(x.type)&&(!st.ok||good(x)));
 const el=document.getElementById('map');
-const chart=window.echarts?echarts.init(el):null;
+// ---- Map: MapLibre GL + OpenFreeMap vector tiles, weather tint from provinces.geojson
+const ML=window.maplibregl,OFM='https://tiles.openfreemap.org/styles/';
+const CHINA=[[73.5,18],[135,53.6]];
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+let styleUrl=null,styleOk=false;const styleFor=()=>OFM+(isDark()?'dark':'liberty');
+let map=null;
+if(ML)try{
+ styleUrl=styleFor();
+ map=new ML.Map({container:el,style:styleUrl,bounds:CHINA,fitBoundsOptions:{padding:12},minZoom:2,maxZoom:17,
+  cooperativeGestures:true,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:{compact:true}});
+ map.touchZoomRotate.disableRotation();
+ map.addControl(new ML.NavigationControl({showCompass:false}),'top-right');
+ map.addControl({onAdd(){const d=document.createElement('div');d.className='maplibregl-ctrl maplibregl-ctrl-group maplibregl-ctrl-reset';
+  d.innerHTML='<button type="button" title="Show all of China" aria-label="Show all of China"><span class="maplibregl-ctrl-icon" aria-hidden="true">⟲</span></button>';
+  d.firstChild.addEventListener('click',()=>map.fitBounds(CHINA,{padding:12}));return d},onRemove(){}},'top-right');
+ map.on('style.load',()=>{styleOk=true;setupStyle()});
+ // if the dark style is unavailable, fall back to a light one
+ map.on('error',()=>{if(!styleOk&&styleUrl!==OFM+'positron'){styleUrl=OFM+'positron';map.setStyle(styleUrl,{diff:false})}});
+}catch(e){map=null}
+// English name with the Chinese one underneath, for place, water, mountain and park labels
+const LBL=['format',['coalesce',['get','name:en'],['get','name:latin'],['get','name']],{},
+ ['case',['all',['has','name:nonlatin'],['!=',['get','name:nonlatin'],['coalesce',['get','name:en'],['get','name:latin'],'']]],['concat','\n',['get','name:nonlatin']],''],{'font-scale':0.82}];
+const LBL_LAYERS=['place','water_name','mountain_peak','park','poi','aerodrome_label'];
+const tint=()=>{const m=['match',['get','name']];for(const p in prov){m.push(p,col(VERD[R[prov[p]][st.p].v].c))}m.push('rgba(0,0,0,0)');return m};
+function setupStyle(){
+ const layers=map.getStyle().layers||[];
+ for(const l of layers)if(l.type==='symbol'&&LBL_LAYERS.includes(l['source-layer'])&&JSON.stringify(l.layout&&l.layout['text-field']||'').includes('name')){try{map.setLayoutProperty(l.id,'text-field',LBL)}catch(e){}}
+ const firstSym=(layers.find(l=>l.type==='symbol')||{}).id;
+ if(!map.getSource('prov'))map.addSource('prov',{type:'geojson',data:'provinces.geojson'});
+ if(!map.getLayer('prov-fill'))map.addLayer({id:'prov-fill',type:'fill',source:'prov',paint:{'fill-color':tint(),'fill-opacity':isDark()?0.3:0.36}},firstSym);
+}
+const markers=new Map();
+function drawMap(V){
+ if(!map)return;
+ if(map.getLayer('prov-fill')){map.setPaintProperty('prov-fill','fill-color',tint());map.setPaintProperty('prov-fill','fill-opacity',isDark()?0.3:0.36)}
+ const ids=new Set(V.map(q=>q.id));
+ for(const [id,m] of markers)if(!ids.has(id)){m.remove();markers.delete(id)}
+ for(const q of V){let m=markers.get(q.id);
+  if(!m){const b=document.createElement('button');b.type='button';b.className='pin';b.style.setProperty('--c',`var(--${q.type})`);
+   b.title=`${q.n} · ${TYPES[q.type]||q.type}`;b.setAttribute('aria-label',`${q.n} (${TYPES[q.type]||q.type})`);b.innerHTML=`<span>${esc(q.n)}</span>`;
+   b.addEventListener('click',e=>{e.stopPropagation();pick(q.id,innerWidth<900)});
+   m=new ML.Marker({element:b,anchor:'center'}).setLngLat(q.at).addTo(map);markers.set(q.id,m)}
+  const e=m.getElement(),sel=q.id===st.sel;e.classList.toggle('sel',sel);e.style.zIndex=sel?3:1;e.setAttribute('aria-pressed',sel)}
+}
 document.getElementById('types').innerHTML=Object.keys(TYPES).map(t=>`<button class="chip" data-t="${t}"><i style="background:var(--${t})"></i>${TYPES[t]}</button>`).join('');
 const vbadge=w=>w?`<span class="badge"><i style="background:var(${VERD[w.v].c})"></i>${VERD[w.v].l}</span>`:'';
 function render(){
@@ -153,34 +202,21 @@ function render(){
  document.getElementById('list').innerHTML=V.map(q=>{const w=wx(q);return `<button class="pl" data-id="${esc(q.id)}" aria-current="${q.id===st.sel}"><b>${esc(q.n)}</b><span class="zh">${esc(q.zh)}</span>
   <span class="row"><span><i style="background:var(--${esc(q.type)})"></i>${esc(TYPES[q.type]||q.type)}</span>${w?`<span><i style="background:var(${VERD[w.v].c})"></i>${VERD[w.v].l}</span>`:''}<span>${esc(R[q.r]?R[q.r].n:'')}</span></span></button>`}).join('')||'<p class="empty">No places match these filters.</p>';
  document.getElementById('sources').innerHTML='Sources: '+Object.keys(SRC).map(k=>`<a href="${esc(SRC[k].url)}" target="_blank" rel="noopener">${esc(SRC[k].t)}</a>`).join(' · ');
- if(!chart)return;
- const W=el.clientWidth,narrow=W<520,ink=col('--ink'),bg=col('--bg');
- const vk=Object.keys(VERD);
- const data=Object.keys(prov).map(p=>({name:p,value:vk.indexOf(R[prov[p]][st.p].v)}));
- chart.setOption({
-  tooltip:{trigger:'item',formatter:q=>{if(q.seriesType==='scatter'){const z=q.data.x;return `<b>${esc(z.n)}</b><br>${esc(TYPES[z.type])}`}const k=prov[q.name];return k?`${esc(R[k].n)}: ${VERD[R[k][st.p].v].l}`:''}},
-  visualMap:{show:false,type:'piecewise',seriesIndex:0,pieces:vk.map((k,i)=>({value:i,color:alpha(col(VERD[k].c),.42)})),outOfRange:{color:col('--none')}},
-  geo:{map:'china',roam:false,top:narrow?8:20,bottom:narrow?8:20,left:'center',silent:true,label:{show:false},
-   itemStyle:{areaColor:col('--none'),borderColor:bg,borderWidth:1}},
-  series:[{type:'map',geoIndex:0,data,silent:true},
-   {type:'scatter',coordinateSystem:'geo',zlevel:1,
-    data:V.map(q=>({name:q.n,value:q.at,x:q,symbolSize:q.id===st.sel?(narrow?16:20):(narrow?10:13),
-     itemStyle:{color:col('--'+q.type),borderColor:q.id===st.sel?ink:bg,borderWidth:q.id===st.sel?3:2},
-     label:{show:q.id===st.sel&&!narrow,position:'right',formatter:q.n,fontSize:13,fontWeight:600,color:ink,textBorderColor:bg,textBorderWidth:3}}))}]},true);
+ drawMap(V);
 }
-function pick(id,scroll){st.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){}render();
+function pick(id,scroll,fly){st.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){}render();
+ const x=P.find(q=>q.id===id);if(fly&&map&&x)map.easeTo({center:x.at,zoom:Math.max(map.getZoom(),5),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:800});
  if(scroll)document.getElementById(innerWidth<900?'card':'map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}
-if(chart)chart.on('click',q=>{if(q.seriesType==='scatter')pick(q.data.x.id,innerWidth<900)});
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{st.p=b.dataset.p;save();render()}));
 document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;
  st.types=st.types.includes(t)?st.types.filter(z=>z!==t):[...st.types,t];save();render()});
 document.getElementById('ok').addEventListener('click',()=>{st.ok=!st.ok;save();render()});
-document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)});
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true,true)});
 addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(P.some(q=>q.id===id)&&id!==st.sel){st.sel=id;render()}});
-let lastW=0;const ro=new ResizeObserver(()=>{if(!chart)return;chart.resize();const w=el.clientWidth;if((w<520)!==(lastW<520))render();lastW=w});ro.observe(el);
-const mo=new MutationObserver(render);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
-if(!chart)el.textContent='The map could not load; the list below has every place.';
+const retheme=()=>{if(map&&styleFor()!==styleUrl&&styleUrl!==OFM+'positron'){styleUrl=styleFor();styleOk=false;map.setStyle(styleUrl,{diff:false})}render()};
+const mo=new MutationObserver(retheme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',retheme);
+if(!map)el.textContent='The map could not load; the list below has every place.';
 render();
 }
 </script>

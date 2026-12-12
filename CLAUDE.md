@@ -24,12 +24,13 @@ Commits use the anonymous identity configured in this repo (`sanfans` + GitHub n
 
 - Plain static HTML, no build step. `index.html` is the home page; add more pages as `<topic>.html` and link them from the top of `index.html`.
 - `.nojekyll` disables Jekyll processing; keep it.
-- Libraries load from `cdn.jsdelivr.net` (ECharts 4.9.0 + its bundled `map/js/china.js` for the province map).
+- Libraries load from `cdn.jsdelivr.net` (ECharts 4.9.0 + its bundled `map/js/china.js` for the province map) on the weather page; MapLibre GL 5.24.1 on the places page, with free OpenFreeMap vector tiles (`tiles.openfreemap.org/styles/liberty`, `dark` in dark mode, `positron` as fallback; no API key).
+- `provinces.geojson` — plain GeoJSON of the provinces (property `name`, Chinese names as in china.js), decoded once from ECharts' `china.js`; the places map tints it by weather.
 - Shared data files (edit these, not the pages, to change content):
   - `regions.js` — climate data used by the weather map and the places page: `R` = regions with provinces (`pr`, Chinese names as in china.js), period `a` (late Apr–early May) and `b` (late May–early June) with verdict `v` (best/good/mixed/rainy), day `hi` / night `lo` °C, wear `w` (hot/day/fleece/cold), text `t`. Exposed as `window.DYJ`.
   - `places.js` — `PLACES` (one entry per place: `id`, `n`, `zh`, region key `r`, `type` nature/culture/food/activity, `at` [lng, lat], `what`, optional `tip` and `status` must/maybe, `src` keys) and `SOURCES` (video/article title + public URL). The format is documented at the top of the file. To add places from a new video or article: add a `SOURCES` entry, then one `PLACES` entry per place; be honest when the source contradicts the weather data (put it in `tip`).
 - `index.html` — weather map; keeps `CITIES` (map pins `[name, lng, lat, showOnPhone]`) and the holiday warning `HOL` inline.
-- `places.html` — places map + list: pins coloured by type, map tinted by the region weather of the chosen period, filters, `places.html#<id>` links to one place.
+- `places.html` — places map (MapLibre: zoomable OpenStreetMap map with English + Chinese labels, Ctrl+scroll / two fingers to zoom) + list: pins coloured by type, map tinted by the region weather of the chosen period, filters, `places.html#<id>` links to one place.
 - `holidays.html` is the 2027 holiday calendar: a self-contained page with its own copy of the base styles. The nav at the top of each page links the pages. Its data:
   - `CN`, `CNW` — China 2027 official holidays and make-up working days (State Council notice, 5 Nov 2026).
   - `ZH` — Zurich canton public holidays 2027.
